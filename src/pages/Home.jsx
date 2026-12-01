@@ -19,6 +19,7 @@ const BANNERS = [
   { group: 'sueteres', title: 'Tejidos que abrazan', text: 'Suéteres y ensambles para capas perfectas.' },
   { group: 'pijamas', title: 'Noches calientitas', text: 'Pijamas y mamelucos para toda la familia.' },
   { group: 'abrigos', title: 'Abrigos y gabardinas', text: 'Elegancia que te protege del frío.' },
+  { group: 'bolsas', title: 'Bolsas y mochilas', text: 'Lleva todo contigo, con estilo.' },
   { group: 'wabis', title: 'Wabis: la cobija que se viste', text: 'Suaves, enormes y calientitos para estar en casa.' },
 ]
 
@@ -81,6 +82,8 @@ export default function Home() {
       accesorios: featured(products, { group: 'accesorios' }),
       wabis: featured(products, { group: 'wabis' }),
       capas: featured(products, { group: 'capas' }),
+      bolsas: featured(products, { group: 'bolsas' }),
+      mochilas: featured(products, { group: 'mochilas' }),
     }
   }, [products, groups])
 
@@ -145,6 +148,8 @@ export default function Home() {
       {productRow('Sudaderas', 'Comodidad para el día a día', data.sudaderas, '/catalogo?cat=sudaderas')}
       {productRow('Pijamas y mamelucos', 'Para dormir calientito', data.pijamas, '/catalogo?cat=pijamas')}
       {productRow('Capas y ponchos', 'Una capa extra con mucho estilo', data.capas, '/catalogo?cat=capas')}
+      {productRow('Bolsas', 'El complemento perfecto para tu outfit', data.bolsas, '/catalogo?cat=bolsas')}
+      {productRow('Mochilas', 'Para la escuela, el trabajo o el viaje', data.mochilas, '/catalogo?cat=mochilas')}
       {productRow('Gorros, guantes y bufandas', 'Los detalles que completan tu look', data.accesorios, '/catalogo?cat=accesorios')}
     </>
   )

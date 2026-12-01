@@ -67,6 +67,14 @@ const SYNONYMS = {
   peluche: ['peluche', 'borrega', 'borrego', 'sherpa'],
   borrega: ['borrega', 'borrego', 'sherpa', 'peluche'],
   termica: ['termic'],
+  bolsa: ['bolsa', 'bolso', 'tote', 'crossbody', 'cangurera'],
+  bolso: ['bolsa', 'bolso'],
+  cartera: ['bolsa', 'cartera'],
+  mochila: ['mochila', 'backpack'],
+  backpack: ['mochila', 'backpack'],
+  morral: ['mochila', 'morral', 'messenger'],
+  maleta: ['maleta', 'ruedas'],
+  cangurera: ['cangurera'],
   termico: ['termic'],
 }
 

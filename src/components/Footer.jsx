@@ -43,8 +43,8 @@ export default function Footer() {
           <Grid size={{ xs: 12, md: 2 }}>
             <Typography variant="subtitle2" sx={{ mb: 2 }}>Ayuda</Typography>
             <Stack spacing={1.1}>
-              <Typography component="a" href={whatsappGeneral(`Hola ${BRAND} 👋, necesito ayuda con mi talla.`)} target="_blank" rel="noopener noreferrer" variant="body2" color="text.secondary">Asesoría de tallas</Typography>
-              <Typography component="a" href={whatsappGeneral(`Hola ${BRAND} 👋, ¿hacen envíos a mi ciudad?`)} target="_blank" rel="noopener noreferrer" variant="body2" color="text.secondary">Envíos y entregas</Typography>
+              <Typography component="a" href={whatsappGeneral(`Hola ${BRAND}, necesito ayuda con mi talla.`)} target="_blank" rel="noopener noreferrer" variant="body2" color="text.secondary">Asesoría de tallas</Typography>
+              <Typography component="a" href={whatsappGeneral(`Hola ${BRAND}, ¿hacen envíos a mi ciudad?`)} target="_blank" rel="noopener noreferrer" variant="body2" color="text.secondary">Envíos y entregas</Typography>
               <Typography component={RouterLink} to="/catalogo" variant="body2" color="text.secondary">Ver catálogo</Typography>
             </Stack>
           </Grid>

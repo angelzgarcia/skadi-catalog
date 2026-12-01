@@ -70,7 +70,7 @@ export default function Hero() {
             con estilo.
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 3, fontSize: { xs: 16, md: 18 }, maxWidth: 480 }}>
-            Chamarras, abrigos, wabis, capas, suéteres, pijamas, botas y accesorios para enfrentar el frío. Elige tu favorito y cotízalo al instante por WhatsApp.
+            Chamarras, abrigos, wabis, capas, suéteres, pijamas, botas, bolsas y mochilas. Elige tu favorito y cotízalo al instante por WhatsApp.
           </Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 4 }}>
             <Button component={RouterLink} to="/catalogo" variant="contained" size="large" endIcon={<EastRoundedIcon />}>

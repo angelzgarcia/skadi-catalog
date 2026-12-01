@@ -19,6 +19,8 @@ const NAV = [
   { label: 'Suéteres', to: '/catalogo?cat=sueteres' },
   { label: 'Botas', to: '/catalogo?cat=botas' },
   { label: 'Pijamas', to: '/catalogo?cat=pijamas' },
+  { label: 'Bolsas', to: '/catalogo?cat=bolsas' },
+  { label: 'Mochilas', to: '/catalogo?cat=mochilas' },
 ]
 
 export function Wordmark({ size = 26 }) {
