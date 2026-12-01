@@ -21,6 +21,10 @@ const C = {
   pupil: '#0b0b0c',
   branch: '#2d2621',
   claw: '#3e3732',
+  scarf: '#b42318',
+  scarfDark: '#8f1b12',
+  hat: '#1f1f22',
+  hatStripe: '#3a3a3f',
 }
 
 const { damp, clamp, smoothstep, lerp } = THREE.MathUtils
@@ -140,7 +144,7 @@ function Eye({ side, eyeRef, lidRef, pupilRef }) {
 }
 
 /* ── Cabeza ── */
-function Head({ refs }) {
+function Head({ refs, st }) {
   const headSpecks = useMemo(() => {
     const out = []
     for (let i = 0; i < 46; i++) {
@@ -183,6 +187,7 @@ function Head({ refs }) {
             <meshStandardMaterial color={C.cream} roughness={0.9} />
           </mesh>
         ))}
+        <Beanie st={st} />
       </group>
     </group>
   )
@@ -221,6 +226,143 @@ function Wing({ side, wingRef, featherRefs }) {
           )
         })}
       </group>
+    </group>
+  )
+}
+
+/* ── Gorro tejido con pompón que rebota (resorte) ── */
+function Beanie({ st }) {
+  const pom = useRef()
+  const spring = useRef({ x: 0, z: 0, vx: 0, vz: 0, lastYaw: 0 })
+  const ribs = useMemo(() => Array.from({ length: 30 }, (_, i) => (i / 30) * Math.PI * 2), [])
+  useFrame((state, dtRaw) => {
+    const dt = Math.min(dtRaw, 0.05)
+    const s = st.current
+    const sp = spring.current
+    // fuerza: aleteo, ulular y giro de cabeza
+    const yaw = s.headYaw || 0
+    const yawVel = (yaw - sp.lastYaw) / Math.max(dt, 1e-3)
+    sp.lastYaw = yaw
+    const fx = -yawVel * 0.6 + Math.sin(s.flapPhase || 0) * 0.5 * (s.spread || 0)
+    const fz = (s.hootK || 0) * 4 + Math.cos(s.flapPhase || 0) * 0.4 * (s.spread || 0)
+    sp.vx += (-38 * sp.x - 4.5 * sp.vx + fx * 12) * dt
+    sp.vz += (-38 * sp.z - 4.5 * sp.vz + fz * 12) * dt
+    sp.x += sp.vx * dt
+    sp.z += sp.vz * dt
+    pom.current.rotation.z = clamp(sp.x, -0.9, 0.9)
+    pom.current.rotation.x = clamp(sp.z, -0.9, 0.9)
+  })
+  return (
+    <group position={[0, 0.4, -0.02]}>
+      <mesh scale={[0.78, 0.5, 0.75]}>
+        <sphereGeometry args={[1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color={C.hat} roughness={0.95} />
+      </mesh>
+      {/* franjas tejidas */}
+      {[0.16, 0.3].map((y) => (
+        <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.96, 1]}>
+          <torusGeometry args={[0.78 * Math.sqrt(1 - (y / 0.5) ** 2) * 0.99, 0.018, 6, 48]} />
+          <meshStandardMaterial color={C.hatStripe} roughness={0.9} />
+        </mesh>
+      ))}
+      {/* doblez acanalado */}
+      <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.96, 1]}>
+        <torusGeometry args={[0.77, 0.085, 10, 48]} />
+        <meshStandardMaterial color={C.hat} roughness={1} />
+      </mesh>
+      {ribs.map((a) => (
+        <mesh key={a} position={[Math.sin(a) * 0.835, 0.02, Math.cos(a) * 0.8]} rotation={[0, a, 0]}>
+          <capsuleGeometry args={[0.022, 0.1, 3, 6]} />
+          <meshStandardMaterial color={C.hatStripe} roughness={1} />
+        </mesh>
+      ))}
+      <group ref={pom} position={[0, 0.48, 0]}>
+        <mesh position={[0, 0.12, 0]} scale={0.17} geometry={sphereGeo}>
+          <meshStandardMaterial color={C.cream} roughness={1} />
+        </mesh>
+        {Array.from({ length: 14 }, (_, i) => (
+          <mesh key={i} position={[Math.cos(i * 2.4) * 0.12, 0.12 + Math.sin(i * 1.7) * 0.11, Math.sin(i * 2.4) * 0.12]} scale={0.07} geometry={sphereGeo}>
+            <meshStandardMaterial color={C.white} roughness={1} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  )
+}
+
+/* ── Bufanda: anillo al cuello + dos puntas con física de resorte ── */
+function ScarfTail({ st, side, len }) {
+  const seg1 = useRef()
+  const seg2 = useRef()
+  const sp = useRef({ a: 0, va: 0, b: 0, vb: 0, t: 0, vt: 0 })
+  useFrame((state, dtRaw) => {
+    const dt = Math.min(dtRaw, 0.05)
+    const s = st.current
+    const t = state.clock.elapsedTime
+    const p = sp.current
+    const wind = Math.sin(t * 1.3 + side) * 0.08 + Math.sin(t * 3.1 + side * 2) * 0.03 + (s.windX || 0) * 0.25
+    const lift = (s.lift || 0)
+    const flapF = Math.sin((s.flapPhase || 0) + side) * 0.35 * (s.spread || 0)
+    const targetA = -0.38 + wind + flapF - lift * 0.9 + (s.hootK || 0) * 0.3
+    const targetT = wind * 1.5 + (s.bodyYawVel || 0) * -0.3
+    p.va += (-30 * (p.a - targetA) - 5 * p.va) * dt
+    p.a += p.va * dt
+    p.vt += (-25 * (p.t - targetT) - 4 * p.vt) * dt
+    p.t += p.vt * dt
+    p.vb += (-40 * (p.b - (p.a - targetA) * -0.8 - flapF * 0.6) - 5 * p.vb) * dt
+    p.b += p.vb * dt
+    seg1.current.rotation.x = p.a
+    seg1.current.rotation.z = p.t
+    seg2.current.rotation.x = p.b
+  })
+  return (
+    <group position={[side * 0.24, 0.9, 0.78]} rotation={[0, side * 0.2, 0]}>
+    <group ref={seg1}>
+      <mesh position={[0, -len / 2, 0.02]} scale={[0.15, len / 2, 0.035]} geometry={sphereGeo}>
+        <meshStandardMaterial color={C.scarf} roughness={0.95} />
+      </mesh>
+      <mesh position={[0, -len * 0.5, 0.055]} scale={[0.15, 0.03, 0.01]} geometry={sphereGeo}>
+        <meshStandardMaterial color={C.white} roughness={1} />
+      </mesh>
+      <group ref={seg2} position={[0, -len * 0.92, 0.02]}>
+        <mesh position={[0, -len * 0.42, 0]} scale={[0.15, len * 0.45, 0.035]} geometry={sphereGeo}>
+          <meshStandardMaterial color={C.scarf} roughness={0.95} />
+        </mesh>
+        <mesh position={[0, -len * 0.45, 0.034]} scale={[0.15, 0.03, 0.01]} geometry={sphereGeo}>
+          <meshStandardMaterial color={C.white} roughness={1} />
+        </mesh>
+        {/* flecos */}
+        {[-0.1, -0.05, 0, 0.05, 0.1].map((x) => (
+          <mesh key={x} position={[x, -len * 0.9 - 0.06, 0]}>
+            <cylinderGeometry args={[0.012, 0.012, 0.14, 5]} />
+            <meshStandardMaterial color={C.scarf} roughness={1} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+    </group>
+  )
+}
+
+function Scarf({ st }) {
+  const knots = useMemo(() => Array.from({ length: 26 }, (_, i) => (i / 26) * Math.PI * 2), [])
+  return (
+    <group>
+      <mesh position={[0, 0.98, 0.03]} rotation={[Math.PI / 2 - 0.08, 0, 0]} scale={[1, 0.96, 1]}>
+        <torusGeometry args={[0.66, 0.15, 14, 48]} />
+        <meshStandardMaterial color={C.scarf} roughness={0.95} />
+      </mesh>
+      {/* textura de punto */}
+      {knots.map((a) => (
+        <mesh key={a} position={[Math.sin(a) * 0.8, 0.98 + Math.cos(a) * 0.05, Math.cos(a) * 0.78 + 0.03]} rotation={[0, a, 0]} scale={[0.05, 0.11, 0.03]} geometry={sphereGeo}>
+          <meshStandardMaterial color={C.scarfDark} roughness={1} />
+        </mesh>
+      ))}
+      <mesh position={[0.05, 0.92, 0.8]} scale={[0.2, 0.14, 0.11]} geometry={sphereGeo}>
+        <meshStandardMaterial color={C.scarf} roughness={0.95} />
+      </mesh>
+      <ScarfTail st={st} side={1} len={0.62} />
+      <ScarfTail st={st} side={-1} len={0.5} />
     </group>
   )
 }
@@ -417,6 +559,14 @@ function Owl({ input, compact }) {
       }),
     )
 
+    s.headYaw = head.rotation.y
+    s.hootK = hoot
+    s.lift = lift
+    s.windX = px
+    const ry = root.current.rotation.y
+    s.bodyYawVel = (ry - (s.prevRy || 0)) / Math.max(dt, 1e-3)
+    s.prevRy = ry
+
     // Cola
     tail.current.rotation.x = 0.55 + Math.sin(t * 1.3) * 0.03 + lift * 0.5
   })
@@ -438,7 +588,8 @@ function Owl({ input, compact }) {
             </mesh>
             <Plumage />
           </group>
-          <Head refs={refs} />
+          <Head refs={refs} st={st} />
+          <Scarf st={st} />
           <Wing side={-1} wingRef={wingL} featherRefs={feathersL} />
           <Wing side={1} wingRef={wingR} featherRefs={feathersR} />
           <group ref={tail} position={[0, -0.82, -0.62]}>

@@ -6,6 +6,7 @@ import ChatRoundedIcon from '@mui/icons-material/ChatRounded'
 import StraightenRoundedIcon from '@mui/icons-material/StraightenRounded'
 import AcUnitRoundedIcon from '@mui/icons-material/AcUnitRounded'
 import Hero from '../components/Hero'
+import AuroraCTA from '../components/AuroraCTA'
 import Carousel from '../components/Carousel'
 import ProductCard from '../components/ProductCard'
 import { featured, useCatalog } from '../data/CatalogContext'
@@ -145,6 +146,10 @@ export default function Home() {
 
       {productRow('Suéteres y ensambles', 'Capas suaves y cálidas', data.sueteres, '/catalogo?cat=sueteres')}
       {productRow('Wabis y batas', 'Abrigo extra para estar en casa', data.wabis, '/catalogo?cat=wabis')}
+      <Container maxWidth="xl" sx={{ mt: { xs: 7, md: 10 } }}>
+        <AuroraCTA />
+      </Container>
+
       {productRow('Sudaderas', 'Comodidad para el día a día', data.sudaderas, '/catalogo?cat=sudaderas')}
       {productRow('Pijamas y mamelucos', 'Para dormir calientito', data.pijamas, '/catalogo?cat=pijamas')}
       {productRow('Capas y ponchos', 'Una capa extra con mucho estilo', data.capas, '/catalogo?cat=capas')}

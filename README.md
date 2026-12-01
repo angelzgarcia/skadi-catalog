@@ -1,17 +1,18 @@
 # SKADI · Catálogo de invierno
 
-Catálogo web minimalista de ropa, calzado y accesorios para temporada de frío. Sin carrito ni pasarela de pago: cada artículo se **cotiza por WhatsApp** con el mensaje precargado (nombre, marca, ID, color y talla). Los precios se dan directamente por WhatsApp.
+Catálogo web minimalista de ropa, calzado y accesorios para temporada de frío. Sin carrito ni pasarela de pago: cada artículo se **cotiza por WhatsApp** con un mensaje de texto precargado (nombre, marca, ID, color, talla y enlace directo a la ficha). Los precios se dan directamente por WhatsApp.
 
 **Demo:** https://angelzgarcia.github.io/skadi-catalog/
 
 ## Características
 
-- **5,732 artículos** de temporada fría: chamarras, abrigos y gabardinas, sudaderas, suéteres y ensambles, chalecos, capas y ponchos, wabis y batas, pijamas y mamelucos, botas y botines, pantuflas, gorros/guantes/bufandas y cobijas.
+- **3,414 artículos con existencia** (5 piezas o más en tienda Iztapalapa o tienda virtual): chamarras, abrigos y gabardinas, sudaderas, suéteres y ensambles, chalecos, capas y ponchos, wabis y batas, pijamas y mamelucos, botas y botines, pantuflas, gorros/guantes/bufandas, cobijas, bolsas y mochilas. Cada ficha muestra solo las tallas disponibles.
 - Ficha completa por producto: galería, marca, sección, ID, descripción, colores, tallas, especificaciones y cuidados.
 - **Buscador en tiempo real** (`Ctrl + K` o `/`): sin acentos, plurales, sinónimos (*mujer → dama*, *chaqueta → chamarra*, *wabis*, *capas*), corrección de errores de dedo y sugerencias “¿Quisiste decir?”.
 - Catálogo con filtros por categoría y sección, ordenamiento y **paginación** (24 por página, la página queda en la URL).
 - **Carruseles** (Embla) con flechas izquierda/derecha, arrastre y scroll horizontal con rueda o trackpad.
-- Hero con un **búho nival en Three.js** (`@react-three/fiber`): sigue el cursor con la cabeza y los ojos, parpadea, inclina la cabeza, respira, se duerme si no mueves el cursor, despliega las alas y despega con el scroll, y “ulula” al tocarlo. En móvil mira a su alrededor solo.
+- Hero con un **búho nival en Three.js** (`@react-three/fiber`): sigue el cursor con la cabeza y los ojos, parpadea, inclina la cabeza, respira, se duerme si no mueves el cursor, despliega las alas y despega con el scroll, y “ulula” al tocarlo. Lleva gorro con pompón y bufanda con flecos que se mueven con física de resorte. En móvil mira a su alrededor solo.
+- Sección con **aurora boreal** (shader de Three.js) que reacciona al cursor y solo se renderiza cuando está en pantalla.
 - 100 % responsive, con barra fija de “Cotizar” en la ficha móvil.
 
 ## Stack
