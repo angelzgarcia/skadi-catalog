@@ -32,12 +32,12 @@ export function CatalogProvider({ children }) {
 
 export const useCatalog = () => useContext(CatalogContext)
 
-// Selección "destacada": prioriza novedades, catálogos vigentes y más fotos.
-const rank = (p) => (p.isNew ? 4 : 0) + (p.catalogs ? 2 : 0) + Math.min(p.img.length, 6) / 3 + Number(p.id) / 1e7
+// Selección "destacada": prioriza novedades, temporada vigente y más fotos.
+const rank = (p) => (p.isNew ? 4 : 0) + (p.hot ? 2 : 0) + Math.min(p.img.length, 6) / 3 + Number(p.id) / 1e7
 
-export function featured(products, { group, section, offers, limit = 16 } = {}) {
+export function featured(products, { group, section, limit = 16 } = {}) {
   return products
-    .filter((p) => (!group || p.group === group) && (!section || p.section === section) && (!offers || p.old))
+    .filter((p) => (!group || p.group === group) && (!section || p.section === section))
     .sort((a, b) => rank(b) - rank(a))
     .slice(0, limit)
 }

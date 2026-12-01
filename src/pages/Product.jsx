@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState, useCallback } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import useEmblaCarousel from 'embla-carousel-react'
+import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
+import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded'
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import {
   Box, Breadcrumbs, Button, Chip, Container, Dialog, IconButton, Link, Stack, Tab, Tabs, Tooltip, Typography,
 } from '@mui/material'
@@ -16,12 +19,12 @@ import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined'
 import ProductCard from '../components/ProductCard'
 import Carousel from '../components/Carousel'
 import { useCatalog } from '../data/CatalogContext'
-import { img, money, SHOW_PRICES, BRAND } from '../config'
+import { img, BRAND } from '../config'
 import { whatsappLink } from '../utils/whatsapp'
 import NotFound from './NotFound'
 
 function Gallery({ p }) {
-  const [main, api] = useEmblaCarousel({ loop: true })
+  const [main, api] = useEmblaCarousel({ loop: true }, [WheelGesturesPlugin({ forceWheelAxis: 'x' })])
   const [sel, setSel] = useState(0)
   const [zoom, setZoom] = useState(false)
   const [thumbStart, setThumbStart] = useState(0)
@@ -84,6 +87,16 @@ function Gallery({ p }) {
             ))}
           </Box>
         </Box>
+        {p.img.length > 1 && [['left', -1, ChevronLeftRoundedIcon, 'Foto anterior'], ['right', 1, ChevronRightRoundedIcon, 'Foto siguiente']].map(([side, dir, Icon, label]) => (
+          <IconButton
+            key={side}
+            onClick={() => (dir < 0 ? api?.scrollPrev() : api?.scrollNext())}
+            aria-label={label}
+            sx={{ position: 'absolute', top: '50%', [side]: 12, transform: 'translateY(-50%)', bgcolor: 'rgba(255,255,255,.94)', border: '1px solid', borderColor: 'divider', boxShadow: '0 6px 20px -8px rgba(0,0,0,.35)', '&:hover': { bgcolor: 'primary.main', color: '#fff' } }}
+          >
+            <Icon />
+          </IconButton>
+        ))}
         <Tooltip title="Ampliar">
           <IconButton onClick={() => setZoom(true)} aria-label="Ampliar foto" sx={{ position: 'absolute', right: 16, bottom: 16, bgcolor: '#fff', boxShadow: 1, '&:hover': { bgcolor: '#fff' } }}>
             <ZoomInRoundedIcon />
@@ -140,12 +153,10 @@ export default function Product() {
   if (!p) return <NotFound />
 
   const group = groups.find((g) => g.id === p.group)
-  const discount = p.old ? Math.round((1 - p.price / p.old) * 100) : 0
   const tabs = [
     { label: 'Descripción', show: true },
     { label: 'Especificaciones', show: p.specs?.length },
     { label: 'Cuidados', show: !!p.care },
-    { label: 'Catálogos', show: p.catalogs?.length },
   ]
   const visibleTabs = tabs.map((t, i) => ({ ...t, i })).filter((t) => t.show)
 
@@ -165,7 +176,6 @@ export default function Product() {
             <Stack direction="row" spacing={1} sx={{ mb: 1.5 }}>
               {p.isNew && <Chip size="small" label="Nuevo" sx={{ bgcolor: 'grey.100' }} />}
               <Chip size="small" label={p.sub} sx={{ bgcolor: 'grey.100' }} />
-              {SHOW_PRICES && discount > 0 && <Chip size="small" color="primary" label={`${discount}% OFF`} />}
             </Stack>
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>
               {p.brand} · {p.section}
@@ -173,13 +183,9 @@ export default function Product() {
             <Typography variant="h3" component="h1" sx={{ fontSize: { xs: 30, md: 40 }, mt: 0.5 }}>{p.name}</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>ID {p.id}</Typography>
 
-            {SHOW_PRICES && (
-              <Stack direction="row" spacing={1.5} alignItems="baseline" sx={{ mt: 2.5 }}>
-                <Typography sx={{ fontSize: { xs: 28, md: 32 }, fontWeight: 800, letterSpacing: '-0.02em' }}>{money(p.price)}</Typography>
-                {p.old && <Typography color="text.secondary" sx={{ textDecoration: 'line-through' }}>{money(p.old)}</Typography>}
-              </Stack>
-            )}
-            {SHOW_PRICES && <Typography variant="caption" color="text.secondary">Precio de referencia. Confirma precio y disponibilidad por WhatsApp.</Typography>}
+            <Typography variant="body2" sx={{ mt: 2, display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.5, py: 0.75, borderRadius: 2, bgcolor: 'grey.100', fontWeight: 600 }}>
+              <LocalOfferOutlinedIcon sx={{ fontSize: 16 }} /> Precio y disponibilidad por WhatsApp
+            </Typography>
 
             {p.desc && <Typography color="text.secondary" sx={{ mt: 2.5, lineHeight: 1.7 }}>{p.desc}</Typography>}
 
@@ -313,14 +319,6 @@ export default function Product() {
                 </Box>
               )}
               {tab === 2 && <Typography color="text.secondary" sx={{ whiteSpace: 'pre-line', lineHeight: 1.75 }}>{p.care}</Typography>}
-              {tab === 3 && (
-                <Stack spacing={1}>
-                  <Typography variant="body2" color="text.secondary">Este artículo aparece en {p.catalogs.length} catálogo{p.catalogs.length > 1 ? 's' : ''}:</Typography>
-                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                    {p.catalogs.map((c) => <Chip key={c} label={c} variant="outlined" />)}
-                  </Stack>
-                </Stack>
-              )}
             </Box>
           </Box>
           <Box sx={{ borderRadius: 4, overflow: 'hidden', bgcolor: 'grey.100', aspectRatio: { xs: '4/3', md: '5/4' }, position: 'relative' }}>
@@ -349,7 +347,7 @@ export default function Product() {
       >
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography variant="body2" noWrap sx={{ fontWeight: 700 }}>{p.name}</Typography>
-          <Typography variant="caption" color="text.secondary">{SHOW_PRICES ? money(p.price) : `ID ${p.id}`}{size ? ` · Talla ${size}` : ''}</Typography>
+          <Typography variant="caption" color="text.secondary">{`ID ${p.id}`}{size ? ` · Talla ${size}` : ''}</Typography>
         </Box>
         <Button variant="contained" startIcon={<WhatsAppIcon />} href={whatsappLink(p, { size })} target="_blank" rel="noopener noreferrer" sx={{ flexShrink: 0 }}>
           Cotizar

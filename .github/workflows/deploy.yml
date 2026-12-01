@@ -25,7 +25,6 @@ jobs:
       - run: npm run build
         env:
           VITE_WHATSAPP_NUMBER: ${{ vars.VITE_WHATSAPP_NUMBER }}
-          VITE_SHOW_PRICES: ${{ vars.VITE_SHOW_PRICES || 'true' }}
       - name: Publicar en la rama gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:

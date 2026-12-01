@@ -7,9 +7,9 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import EastRoundedIcon from '@mui/icons-material/EastRounded'
 import { useCatalog } from '../data/CatalogContext'
 import { search } from '../utils/search'
-import { img, money, SHOW_PRICES } from '../config'
+import { img } from '../config'
 
-const SUGGESTIONS = ['Chamarra capitonada', 'Bota dama', 'Pijama', 'Sudadera', 'Abrigo', 'Pantufla', 'Gorro', 'Suéter', 'Capa', 'Bota hiker']
+const SUGGESTIONS = ['Wabi', 'Capa', 'Chamarra capitonada', 'Bota dama', 'Pijama', 'Sudadera', 'Abrigo', 'Pantufla', 'Gorro', 'Suéter', 'Bota hiker']
 
 export default function SearchDialog({ open, onClose }) {
   const theme = useTheme()
@@ -105,7 +105,7 @@ export default function SearchDialog({ open, onClose }) {
                     <Typography variant="caption" color="text.secondary" noWrap component="div">{p.brand} · {p.section}</Typography>
                     <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>{p.name}</Typography>
                     <Typography variant="caption" color="text.secondary">
-                      ID {p.id}{SHOW_PRICES && <> · <b style={{ color: '#0a0a0a' }}>{money(p.price)}</b></>}
+                      ID {p.id} · {p.sub}
                     </Typography>
                   </Box>
                 </Stack>

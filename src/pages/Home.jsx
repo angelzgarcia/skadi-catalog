@@ -19,6 +19,7 @@ const BANNERS = [
   { group: 'sueteres', title: 'Tejidos que abrazan', text: 'Suéteres y ensambles para capas perfectas.' },
   { group: 'pijamas', title: 'Noches calientitas', text: 'Pijamas y mamelucos para toda la familia.' },
   { group: 'abrigos', title: 'Abrigos y gabardinas', text: 'Elegancia que te protege del frío.' },
+  { group: 'wabis', title: 'Wabis: la cobija que se viste', text: 'Suaves, enormes y calientitos para estar en casa.' },
 ]
 
 function Banner({ b, product }) {
@@ -78,7 +79,8 @@ export default function Home() {
       sudaderas: featured(products, { group: 'sudaderas' }),
       pijamas: featured(products, { group: 'pijamas' }),
       accesorios: featured(products, { group: 'accesorios' }),
-      ofertas: featured(products, { offers: true, limit: 20 }),
+      wabis: featured(products, { group: 'wabis' }),
+      capas: featured(products, { group: 'capas' }),
     }
   }, [products, groups])
 
@@ -100,6 +102,7 @@ export default function Home() {
           loop
           autoplay={5500}
           dots
+          arrowInset={{ xs: 8, md: 20 }}
           renderItem={(b) => <Banner b={b} product={data.cover[b.group]} />}
         />
       </Container>
@@ -138,9 +141,10 @@ export default function Home() {
       </Container>
 
       {productRow('Suéteres y ensambles', 'Capas suaves y cálidas', data.sueteres, '/catalogo?cat=sueteres')}
-      {productRow('Ofertas de temporada', 'Precios rebajados por tiempo limitado', data.ofertas, '/catalogo?ofertas=1')}
+      {productRow('Wabis y batas', 'Abrigo extra para estar en casa', data.wabis, '/catalogo?cat=wabis')}
       {productRow('Sudaderas', 'Comodidad para el día a día', data.sudaderas, '/catalogo?cat=sudaderas')}
       {productRow('Pijamas y mamelucos', 'Para dormir calientito', data.pijamas, '/catalogo?cat=pijamas')}
+      {productRow('Capas y ponchos', 'Una capa extra con mucho estilo', data.capas, '/catalogo?cat=capas')}
       {productRow('Gorros, guantes y bufandas', 'Los detalles que completan tu look', data.accesorios, '/catalogo?cat=accesorios')}
     </>
   )

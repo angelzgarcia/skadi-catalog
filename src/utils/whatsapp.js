@@ -1,6 +1,8 @@
 import { BRAND, WHATSAPP_NUMBER } from '../config'
 
-export function whatsappLink(product, { size, color, intent = 'cotizar', closing = '¿Me compartes disponibilidad y precio? Gracias.' } = {}) {
+const link = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
+
+export function whatsappLink(product, { size, color, intent = 'cotizar', closing } = {}) {
   const lines = [
     intent === 'precio'
       ? `Hola ${BRAND} 👋, quiero consultar el precio de este artículo:`
@@ -11,12 +13,8 @@ export function whatsappLink(product, { size, color, intent = 'cotizar', closing
   ]
   if (color || product.color) lines.push(`• Color: ${color || product.color}`)
   if (size) lines.push(`• Talla: ${size}`)
-  lines.push('', closing)
-  const text = encodeURIComponent(lines.join('\n'))
-  return WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${text}` : `https://wa.me/?text=${text}`
+  lines.push('', closing || (intent === 'precio' ? '¿Cuál es su precio y disponibilidad? Gracias.' : '¿Me compartes precio y disponibilidad? Gracias.'))
+  return link(lines.join('\n'))
 }
 
-export function whatsappGeneral(message = `Hola ${BRAND} 👋, quiero información sobre su catálogo de invierno.`) {
-  const text = encodeURIComponent(message)
-  return WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${text}` : `https://wa.me/?text=${text}`
-}
+export const whatsappGeneral = (message = `Hola ${BRAND} 👋, quiero información sobre su catálogo de invierno.`) => link(message)

@@ -30,3 +30,6 @@ dist-ssr
 scripts/raw.jsonl
 scripts/allurls.txt
 __pycache__
+
+# Herramientas internas de datos (no se publican)
+scripts/
